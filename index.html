@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flame International School</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #ea580c; 
+            --primary-light: #f97316;
+            --secondary: #1f2937;
+            --light-bg: #f9fafb;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --text-main: #374151;
+            --text-muted: #6b7280;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-up { animation: fadeUp 0.8s ease-out forwards; }
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+
+        /* --- Top Bar --- */
+        .top-bar {
+            background-color: var(--secondary);
+            color: var(--white);
+            padding: 0.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .top-bar-left, .top-bar-right { display: flex; align-items: center; gap: 1.5rem; }
+        .top-bar i { margin-right: 0.4rem; color: var(--primary); }
+        .top-bar-right a { transition: var(--transition); }
+        .top-bar-right a:hover { color: var(--primary); }
+
+        .login-btn {
+            background-color: var(--primary);
+            color: var(--white) !important;
+            padding: 0.3rem 1rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .login-btn:hover { background-color: var(--primary-light); color: var(--white) !important; }
+        .social-icons a { font-size: 1rem; margin-left: 0.5rem; }
+
+        /* --- Header & Navigation --- */
+        header {
+            background-color: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            height: 80px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .logo i { color: var(--primary); font-size: 1.8rem; }
+
+        .nav-menu { display: flex; gap: 1.5rem; }
+        .nav-item { position: relative; padding: 1.8rem 0; }
+        .nav-link {
+            font-weight: 500;
+            color: var(--secondary);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .nav-link:hover { color: var(--primary); }
+
+        /* Dropdown Setup */
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: var(--white);
+            min-width: 220px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 3px solid var(--primary);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        .nav-item:hover .dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown li { position: relative; border-bottom: 1px solid var(--border); }
+        .dropdown li:last-child { border-bottom: none; }
+        .dropdown a {
+            display: block;
+            padding: 0.8rem 1.2rem;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        .dropdown a:hover {
+            background-color: var(--light-bg);
+            color: var(--primary);
+            padding-left: 1.5rem;
+        }
+
+        /* Sub-dropdown */
+        .sub-dropdown {
+            position: absolute;
+            top: 0;
+            left: 100%;
+            background-color: var(--white);
+            min-width: 200px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 3px solid var(--primary);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(10px);
+            transition: var(--transition);
+        }
+        .dropdown li:hover > .sub-dropdown { opacity: 1; visibility: visible; transform: translateX(0); }
+
+        /* --- 1. Flash News Bar --- */
+        .flash-news {
+            background-color: var(--primary-light);
+            color: var(--white);
+            padding: 8px 5%;
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .flash-news i { margin-right: 15px; font-size: 1.1rem; }
+        .ticker-wrap {
+            flex-grow: 1;
+            overflow: hidden;
+            position: relative;
+            white-space: nowrap;
+        }
+        .ticker-move {
+            display: inline-block;
+            animation: ticker 25s linear infinite;
+        }
+        .ticker-move:hover { animation-play-state: paused; }
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            background: linear-gradient(rgba(31, 41, 55, 0.7), rgba(31, 41, 55, 0.8)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover;
+            height: calc(100vh - 160px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--white);
+            padding: 0 5%;
+        }
+        .hero-content h1 { font-size: 4rem; font-weight: 700; margin-bottom: 1rem; opacity: 0; }
+        .hero-content p { font-size: 1.2rem; max-width: 600px; margin: 0 auto 2rem; color: #d1d5db; opacity: 0; }
+        .btn-main {
+            display: inline-block;
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            opacity: 0;
+            border: 2px solid var(--primary);
+        }
+        .btn-main:hover { background-color: transparent; color: var(--primary); }
+
+        /* --- Shared Section Styles --- */
+        .section-padding { padding: 5rem 5%; }
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 3rem;
+            font-weight: 700;
+        }
+
+        /* --- 2. About Section --- */
+        .about-section { background-color: var(--white); }
+        .about-container { display: flex; gap: 4rem; align-items: center; }
+        .about-text { flex: 1; }
+        .about-text h2 { font-size: 2rem; color: var(--secondary); margin-bottom: 1rem; }
+        .about-text p { color: var(--text-muted); margin-bottom: 1.5rem; }
+        .about-image {
+            flex: 1;
+            height: 400px;
+            background: url('https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* --- 3. Academic Section (Icons) --- */
+        .academic-section { background-color: var(--light-bg); }
+        .academic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 2rem;
+        }
+        .academic-card {
+            background-color: var(--white);
+            padding: 2.5rem 1rem;
+            text-align: center;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+            display: block;
+        }
+        .academic-card:hover { transform: translateY(-10px); border-bottom-color: var(--primary); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+        .academic-card i { font-size: 3rem; color: var(--primary); margin-bottom: 1.2rem; }
+        .academic-card h3 { font-size: 1.1rem; color: var(--secondary); font-weight: 600; }
+
+        /* --- 4. Vision Section --- */
+        .vision-section {
+            background: linear-gradient(rgba(31, 41, 55, 0.95), rgba(31, 41, 55, 0.95)), url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover;
+            color: var(--white);
+        }
+        .vision-section .section-title { color: var(--white); }
+        .vision-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+        }
+        .vision-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2.5rem;
+            border-radius: 8px;
+            border-top: 4px solid var(--primary);
+            backdrop-filter: blur(5px);
+        }
+        .vision-card h3 { color: var(--primary); font-size: 1.5rem; margin-bottom: 1rem; }
+        .vision-card p { color: #d1d5db; }
+
+        /* --- 5. Contact & Map Section --- */
+        .contact-section { background-color: var(--white); }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            outline: none;
+            transition: var(--transition);
+            background: var(--light-bg);
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); background: var(--white); }
+        .form-group textarea { resize: vertical; min-height: 150px; }
+        .submit-btn {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .submit-btn:hover { background-color: var(--primary-light); }
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--light-bg);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 900px) {
+            .about-container, .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .about-image { height: 300px; }
+            .map-container iframe { height: 300px; }
+        }
+
+        /* --- Footer --- */
+        footer { background-color: var(--secondary); color: var(--white); padding: 4rem 5% 1rem; }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid #374151;
+            padding-bottom: 3rem;
+        }
+        .footer-col h3 { color: var(--primary); margin-bottom: 1.5rem; font-size: 1.2rem; }
+        .footer-col ul li { margin-bottom: 0.8rem; }
+        .footer-col ul li a { color: #9ca3af; font-size: 0.9rem; transition: var(--transition); }
+        .footer-col ul li a:hover { color: var(--white); padding-left: 5px; }
+        .footer-bottom { text-align: center; color: #9ca3af; font-size: 0.85rem; }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <span><i class="fa-solid fa-envelope"></i> info@flameinternational.com</span>
+            <span><i class="fa-solid fa-phone"></i> +971 6 5665775</span>
+        </div>
+        <div class="top-bar-right">
+            <a href="#"><i class="fa-solid fa-credit-card"></i> Online Transactions</a>
+            <a href="#" class="login-btn">LOGIN</a>
+            <div class="social-icons">
+                <a href="#"><i class="fa-brands fa-facebook-f" style="color:#fff"></i></a>
+                <a href="#"><i class="fa-brands fa-youtube" style="color:#fff"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram" style="color:#fff"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+                Flame International
+            </a>
+            
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#" class="nav-link">Home</a></li>
+                
+                <li class="nav-item">
+                    <a href="#" class="nav-link">About Us <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                    <ul class="dropdown">
+                        <li><a href="#">Introduction</a></li>
+                        <li><a href="#">Management</a></li>
+                        <li><a href="#">School Profile</a></li>
+                        <li><a href="#">Organizational Structure</a></li>
+                        <li><a href="#">CBSE Proforma</a></li>
+                        <li><a href="#">Principal's Message</a></li>
+                        <li><a href="#">Infrastructure</a></li>
+                        <li>
+                            <a href="#" style="display:flex; justify-content:space-between; align-items:center;">
+                                General <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i>
+                            </a>
+                            <ul class="sub-dropdown">
+                                <li><a href="#">Links</a></li>
+                                <li><a href="#">Downloads</a></li>
+                                <li><a href="#">Feedback</a></li>
+                                <li><a href="#">Alumni</a></li>
+                                <li><a href="#">TC Download</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">Academic <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                    <ul class="dropdown">
+                        <li><a href="#">Curriculum</a></li>
+                        <li><a href="#">Exam Schedule</a></li>
+                        <li><a href="#">Bell Timings</a></li>
+                        <li><a href="#">Class Timetables</a></li>
+                        <li><a href="#">School Calendar</a></li>
+                        <li><a href="#">Syllabus</a></li>
+                        <li><a href="#">Co-Curricular</a></li>
+                        <li><a href="#">Assembly</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">Admission <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                    <ul class="dropdown">
+                        <li><a href="#">Online Registration</a></li>
+                        <li><a href="#">Fees</a></li>
+                        <li><a href="#">Online Transactions</a></li>
+                        <li><a href="#">Transportation & Uniform</a></li>
+                        <li><a href="#">Gulf Rose Nursery</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item"><a href="#" class="nav-link">Circulars</a></li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">Gallery <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                    <ul class="dropdown">
+                        <li><a href="#">Photo Gallery</a></li>
+                        <li><a href="#">Video Gallery</a></li>
+                        <li><a href="#">Hall of Fame</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">Contact Us <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                    <ul class="dropdown">
+                        <li><a href="#">Vacancy</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="flash-news">
+        <i class="fa-solid fa-bolt"></i>
+        <div class="ticker-wrap">
+            <a href="#circulars" class="ticker-move">
+                <strong>Flash News:</strong> Admissions for Academic Year 2026-2027 are now open! Click here to view the latest circulars, downloads, and important links. | Upcoming CBSE board exam dates have been announced.
+            </a>
+        </div>
+    </div>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <h1 class="animate-fade-up">Igniting Minds, Shaping Futures.</h1>
+                <p class="animate-fade-up delay-1">Welcome to Flame International School. Explore our comprehensive curriculum, state-of-the-art infrastructure, and register online for the upcoming academic year.</p>
+                <a href="#" class="btn-main animate-fade-up delay-2">Online Registration</a>
+            </div>
+        </section>
+
+        <section class="about-section section-padding">
+            <div class="about-container">
+                <div class="about-text">
+                    <h2>Welcome to Flame International</h2>
+                    <p>At Flame International, we believe in providing a stimulating learning environment that encourages every student to discover their true potential. We are committed to fostering academic excellence alongside holistic personal growth.</p>
+                    <p>Established with a rich history of nurturing global citizens, our diverse community and dedicated management work tirelessly to ensure top-tier infrastructure, rigorous curriculum delivery, and character building.</p>
+                    <a href="#" class="btn-main" style="margin-top: 1rem;">Read School Profile</a>
+                </div>
+                <div class="about-image"></div>
+            </div>
+        </section>
+
+        <section class="academic-section section-padding">
+            <h2 class="section-title">Academic Resources</h2>
+            <div class="academic-grid">
+                <a href="#" class="academic-card">
+                    <i class="fa-solid fa-book-open"></i>
+                    <h3>Curriculum</h3>
+                </a>
+                <a href="#" class="academic-card">
+                    <i class="fa-solid fa-file-pen"></i>
+                    <h3>Exam Dates</h3>
+                </a>
+                <a href="#" class="academic-card">
+                    <i class="fa-solid fa-bell"></i>
+                    <h3>Bell Timings</h3>
+                </a>
+                <a href="#" class="academic-card">
+                    <i class="fa-solid fa-table-list"></i>
+                    <h3>Timetable</h3>
+                </a>
+                <a href="#" class="academic-card">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    <h3>Calendar</h3>
+                </a>
+                <a href="#" class="academic-card">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <h3>Syllabus</h3>
+                </a>
+            </div>
+        </section>
+
+        <section class="vision-section section-padding">
+            <h2 class="section-title">Our Guiding Pillars</h2>
+            <div class="vision-grid">
+                <div class="vision-card">
+                    <h3>1. Academic Excellence</h3>
+                    <p>To cultivate a rigorous intellectual environment where students are challenged to think critically, innovate, and achieve outstanding academic results tailored to global standards.</p>
+                </div>
+                <div class="vision-card">
+                    <h3>2. Holistic Development</h3>
+                    <p>To nurture the physical, emotional, and social well-being of our students through extensive co-curricular programs, ensuring they grow into well-rounded, resilient individuals.</p>
+                </div>
+                <div class="vision-card">
+                    <h3>3. Global Citizenship</h3>
+                    <p>To instill deep moral values, empathy, and cultural respect, empowering students to lead with integrity and make a positive impact on the interconnected world of tomorrow.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact-section section-padding">
+            <h2 class="section-title">Get In Touch</h2>
+            <div class="contact-grid">
+                <div class="map-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d115408.08795082041!2d55.3571169!3d25.322327!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f5f5f5f5f5f5f%3A0x5f5f5f5f5f5f5f5f!2sSharjah%20-%20United%20Arab%20Emirates!5e0!3m2!1sen!2sae!4v1680000000000!5m2!1sen!2sae" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <div class="contact-form">
+                    <div class="form-group">
+                        <input type="text" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" placeholder="Email Address" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" placeholder="Phone Number" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea placeholder="Write your message here..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Send Message</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h3>About Us</h3>
+                <ul>
+                    <li><a href="#">Introduction</a></li>
+                    <li><a href="#">Management</a></li>
+                    <li><a href="#">School Profile</a></li>
+                    <li><a href="#">Organizational Structure</a></li>
+                    <li><a href="#">CBSE Proforma</a></li>
+                    <li><a href="#">Principal's Message</a></li>
+                    <li><a href="#">Infrastructure</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h3>General & Academics</h3>
+                <ul>
+                    <li><a href="#">General Links & Downloads</a></li>
+                    <li><a href="#">Alumni & TC Download</a></li>
+                    <li><a href="#">Curriculum & Syllabus</a></li>
+                    <li><a href="#">Exam Schedule</a></li>
+                    <li><a href="#">Bell Timings & Timetables</a></li>
+                    <li><a href="#">School Calendar</a></li>
+                    <li><a href="#">Co-Curricular & Assembly</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Admissions</h3>
+                <ul>
+                    <li><a href="#">Online Registration</a></li>
+                    <li><a href="#">Fees</a></li>
+                    <li><a href="#">Online Transactions</a></li>
+                    <li><a href="#">Transportation & Uniform</a></li>
+                    <li><a href="#">Gulf Rose Nursery</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Explore</h3>
+                <ul>
+                    <li><a href="#">Circulars</a></li>
+                    <li><a href="#">Photo Gallery</a></li>
+                    <li><a href="#">Video Gallery</a></li>
+                    <li><a href="#">Hall of Fame</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Vacancy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Flame International. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
